@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Diseños</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Bubblegum+Sans&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navegación */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container img {
+            height: 60px;
+            width: auto;
+        }
+
+        .hamburger-menu {
+            width: 35px;
+            height: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger-menu span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .hamburger-menu.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger-menu.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-menu.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(8px, -8px);
+        }
+
+        /* Menú Lateral */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            z-index: 999;
+            transition: right 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            padding: 120px 50px 50px;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .side-menu.active {
+            right: 0;
+        }
+
+        .menu-item {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 42px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 0;
+            height: 2px;
+            background: #ffffff;
+            transition: width 0.3s ease;
+        }
+
+        .menu-item:hover {
+            color: #ffffff;
+            transform: translateX(10px);
+        }
+
+        .menu-item:hover::before {
+            width: 15px;
+        }
+
+        /* Banner Principal */
+        .hero-banner {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-logo-container {
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .main-logo-container img {
+            max-width: 400px;
+            height: auto;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 2px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            margin: 0 auto;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        /* Sección de Diseños */
+        .designs-page {
+            min-height: 100vh;
+            padding: 100px 50px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .designs-page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .page-title {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 60px;
+            text-align: center;
+            margin-bottom: 80px;
+            letter-spacing: 2px;
+            position: relative;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .designs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .design-item {
+            position: relative;
+            height: 500px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .design-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .design-image {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #2a2a2a, #3a3a3a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .design-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .design-item:hover .design-image img {
+            transform: scale(1.05);
+        }
+
+        .design-image.has-image::before {
+            display: none;
+        }
+
+        .multi-view-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            z-index: 2;
+            font-family: 'Comic Neue', cursive;
+        }
+
+        /* Modal para Vista Completa */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: 'Comic Neue', cursive;
+        }
+
+        /* Efectos de Partículas para Fondo */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 20px;
+            }
+
+            .main-logo-container img {
+                max-width: 300px;
+            }
+
+            .side-menu {
+                width: 100%;
+                right: -100%;
+            }
+
+            .menu-item {
+                font-size: 32px;
+            }
+
+            .designs-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .design-item {
+                height: 400px;
+            }
+
+            .page-title {
+                font-size: 40px;
+            }
+
+            .modal-content {
+                max-width: 95%;
+            }
+
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efecto de Partículas de Fondo -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <!-- AGREGAR LOGO PRINCIPAL AQUÍ -->
+            <img src="" alt="Logo" id="mainLogo">
+        </div>
+        <div class="hamburger-menu" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Menú Lateral -->
+    <div class="side-menu" id="sideMenu">
+        <div class="menu-item" onclick="showDesigns()">PRIMER DROP</div>
+    </div>
+
+    <!-- Página Principal/Banner -->
+    <section class="hero-banner" id="homePage">
+        <div class="main-logo-container">
+            <!-- AGREGAR LOGO GRANDE AQUÍ -->
+            <img src="" alt="Logo Principal" id="heroLogo">
+        </div>
+        <div class="scroll-indicator">
+            <span></span>
+        </div>
+    </section>
+
+    <!-- Página de Diseños -->
+    <section class="designs-page" id="designsPage">
+        <h1 class="page-title">PRIMER DROP</h1>
+        <div class="designs-grid">
+            <!-- Diseño 1 - Frente/Espalda -->
+            <div class="design-item" onclick="openModal(0)">
+                <div class="design-image">
+                    <div class="multi-view-badge">2 VISTAS</div>
+                    <img src="" alt="Diseño 1" id="design1-front">
+                </div>
+            </div>
+
+            <!-- Diseño 2 - Frente/Espalda -->
+            <div class="design-item" onclick="openModal(1)">
+                <div class="design-image">
+                    <div class="multi-view-badge">2 VISTAS</div>
+                    <img src="" alt="Diseño 2" id="design2-front">
+                </div>
+            </div>
+
+            <!-- Diseño 3 - Frente/Espalda -->
+            <div class="design-item" onclick="openModal(2)">
+                <div class="design-image">
+                    <div class="multi-view-badge">2 VISTAS</div>
+                    <img src="" alt="Diseño 3" id="design3-front">
+                </div>
+            </div>
+
+            <!-- Diseño 4 - Frente/Espalda -->
+            <div class="design-item" onclick="openModal(3)">
+                <div class="design-image">
+                    <div class="multi-view-badge">2 VISTAS</div>
+                    <img src="" alt="Diseño 4" id="design4-front">
+                </div>
+            </div>
+
+            <!-- Diseño 5 - Frente/Espalda -->
+            <div class="design-item" onclick="openModal(4)">
+                <div class="design-image">
+                    <div class="multi-view-badge">2 VISTAS</div>
+                    <img src="" alt="Diseño 5" id="design5-front">
+                </div>
+            </div>
+
+            <!-- Diseño 6 - Frente/Espalda -->
+            <div class="design-item" onclick="openModal(5)">
+                <div class="design-image">
+                    <div class="multi-view-badge">2 VISTAS</div>
+                    <img src="" alt="Diseño 6" id="design6-front">
+                </div>
+            </div>
+
+            <!-- Diseño 7 - Solo -->
+            <div class="design-item" onclick="openModal(6)">
+                <div class="design-image">
+                    <img src="" alt="Diseño 7" id="design7-single">
+                </div>
+            </div>
+
+            <!-- Diseño 8 - Solo -->
+            <div class="design-item" onclick="openModal(7)">
+                <div class="design-image">
+                    <img src="" alt="Diseño 8" id="design8-single">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal para Vista Completa -->
+    <div class="modal" id="imageModal">
+        <button class="modal-close" onclick="closeModal()">×</button>
+        <div class="modal-content">
+            <img class="modal-image" id="modalImage" src="" alt="">
+            <div class="modal-nav">
+                <button class="nav-btn" onclick="prevImage()">‹</button>
+                <button class="nav-btn" onclick="nextImage()">›</button>
+            </div>
+            <div class="image-counter" id="imageCounter">1/2</div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de las imágenes (aquí agregarás tus URLs)
+        const designsData = [
+            // 6 diseños con 2 vistas
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/8a8f1bc5-b157-438e-ac93-dec91cbffb45.png",
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/3947837a-ce28-4d9c-a873-f9aeb6d31624.png" 
+                ]
+            },
+            {
+                name: "", 
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/601028a6-1d6f-4383-be6f-67c60b72a36c.png",
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/444ac34b-4e66-453f-880f-993e4770a0cb.png"  
+                ]
+            },
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/9606484b-727b-4125-97f1-cb04355767ec.png", 
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/28967c76-6fbe-46ce-8fe2-2f7b06c0cdb6.png"  
+                ]
+            },
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/7761591e-ebd4-481a-a162-54dc27d9fdc5.png", 
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/feee2adf-30a3-4f68-9524-d9e784a93284.png"  
+                ]
+            },
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/b041fb6e-3404-47da-9fcf-9ea822d29792.png",
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/5e5229b4-e4b6-4202-a4ac-2c633ace40ba.png" 
+                ]
+            },
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/cfd7d2fe-9b8d-44dd-965b-c91de43bd45c.png",
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/acdbc1bd-1b67-409e-b976-392a09bc6624.png"
+                ]
+            },
+            // 2 diseños single
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/2e7ae43e-0a34-4485-8318-0144406dead6.png"  
+                ]
+            },
+            {
+                name: "",
+                images: [
+                    "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/63b63358-085f-4323-bc87-206a8da77558.png"
+                ]
+            }
+        ];
+
+        // Variables para el modal
+        let currentDesignIndex = 0;
+        let currentImageIndex = 0;
+
+        // Menú Hamburguesa
+        const hamburger = document.getElementById('hamburger');
+        const sideMenu = document.getElementById('sideMenu');
+        const homePage = document.getElementById('homePage');
+        const designsPage = document.getElementById('designsPage');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            sideMenu.classList.toggle('active');
+        });
+
+        // Mostrar página de diseños
+        function showDesigns() {
+            homePage.style.display = 'none';
+            designsPage.classList.add('active');
+            hamburger.classList.remove('active');
+            sideMenu.classList.remove('active');
+        }
+
+        // Abrir modal con imágenes
+        function openModal(designIndex) {
+            currentDesignIndex = designIndex;
+            currentImageIndex = 0;
+            updateModalImage();
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        // Cerrar modal
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // Imagen anterior
+        function prevImage() {
+            const design = designsData[currentDesignIndex];
+            currentImageIndex = (currentImageIndex - 1 + design.images.length) % design.images.length;
+            updateModalImage();
+        }
+
+        // Siguiente imagen
+        function nextImage() {
+            const design = designsData[currentDesignIndex];
+            currentImageIndex = (currentImageIndex + 1) % design.images.length;
+            updateModalImage();
+        }
+
+        // Actualizar imagen en modal
+        function updateModalImage() {
+            const design = designsData[currentDesignIndex];
+            const modalImage = document.getElementById('modalImage');
+            const imageCounter = document.getElementById('imageCounter');
+            
+            modalImage.src = design.images[currentImageIndex];
+            imageCounter.textContent = `${currentImageIndex + 1}/${design.images.length}`;
+        }
+
+        // Cargar imágenes en las miniaturas
+        function loadThumbnails() {
+            // Cargar logos
+            const mainLogo = document.getElementById('mainLogo');
+            const heroLogo = document.getElementById('heroLogo');
+            
+            // AGREGAR URL DEL LOGO AQUÍ
+            const logoUrl = "file:///C:/Users/Usuario/OneDrive/Escritorio/EVERE/witnessing_success_black_on_white.png";
+            
+            if (logoUrl) {
+                mainLogo.src = logoUrl;
+                heroLogo.src = logoUrl;
+            }
+
+            // Cargar miniaturas de diseños
+            designsData.forEach((design, index) => {
+                if (design.images.length > 0 && design.images[0]) {
+                    let thumbnailId;
+                    if (index < 6) {
+                        // Primeros 6 diseños tienen 2 vistas
+                        thumbnailId = `design${index + 1}-front`;
+                    } else {
+                        // Últimos 2 diseños son single
+                        thumbnailId = `design${index + 1}-single`;
+                    }
+                    
+                    const thumbnail = document.getElementById(thumbnailId);
+                    if (thumbnail) {
+                        thumbnail.src = design.images[0];
+                        thumbnail.parentElement.classList.add('has-image');
+                    }
+                }
+            });
+        }
+
+        // Crear efecto de partículas
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Cerrar menú al hacer clic fuera de él
+        document.addEventListener('click', function(event) {
+            if (!sideMenu.contains(event.target) && !hamburger.contains(event.target)) {
+                hamburger.classList.remove('active');
+                sideMenu.classList.remove('active');
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Inicializar
+        createParticles();
+        loadThumbnails();
+    </script>
+</body>
+</html>
